@@ -1,0 +1,106 @@
+from kivy.app import App
+from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.button import Button
+from kivy.uix.image import Image
+from kivy.uix.popup import Popup
+from kivy.uix.textinput import TextInput
+from kivy.uix.boxlayout import BoxLayout
+
+
+class LuzButton(Button):
+    def __init__(self, luz_id, app, **kwargs):
+        super().__init__(**kwargs)
+        self.luz_id = luz_id
+        self.app = app
+        self.text = luz_id
+        self.size_hint = (None, None)
+        self.size = (30, 30)
+        self.background_color = (1, 0, 0, 1)  # rojo inicial OFF
+
+    def on_press(self):
+        self.app.toggle(self.luz_id)
+
+    def on_touch_down(self, touch):
+        if touch.is_double_tap:
+            self.app.registrar_trabajo(self.luz_id)
+        return super().on_touch_down(touch)
+
+
+class PlanoApp(FloatLayout):
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+        # =========================
+        # ESTADO DE LUCES
+        # =========================
+        self.luces = {
+            "C1": "OFF",
+            "C2": "ON",
+            "C3": "OFF",
+            "C4": "ON",
+            "C5": "OFF",
+            "C6": "ON",
+        }
+
+        # =========================
+        # IMAGEN PLANO
+        # =========================
+        self.img = Image(
+            source="plano_aeropuerto.png",
+            allow_stretch=True,
+            keep_ratio=True
+        )
+        self.add_widget(self.img)
+
+        # =========================
+        # POSICIONES (igual que Flutter)
+        # =========================
+        self.crear_luz("C1", 0.2, 0.7)
+        self.crear_luz("C2", 0.3, 0.6)
+        self.crear_luz("C3", 0.4, 0.5)
+        self.crear_luz("C4", 0.5, 0.4)
+        self.crear_luz("C5", 0.6, 0.3)
+        self.crear_luz("C6", 0.7, 0.2)
+
+    # =========================
+    # CREAR LUZ
+    # =========================
+    def crear_luz(self, luz_id, x, y):
+        btn = LuzButton(luz_id, self)
+        btn.pos_hint = {"x": x, "y": y}
+        self.add_widget(btn)
+
+    # =========================
+    # TOGGLE ON/OFF
+    # =========================
+    def toggle(self, luz_id):
+        self.luces[luz_id] = "ON" if self.luces[luz_id] == "OFF" else "OFF"
+        print(f"{luz_id} -> {self.luces[luz_id]}")
+
+    # =========================
+    # REGISTRAR TRABAJO
+    # =========================
+    def registrar_trabajo(self, luz_id):
+
+        layout = BoxLayout(orientation='vertical')
+        txt = TextInput(hint_text="Descripción del trabajo")
+
+        layout.add_widget(txt)
+
+        popup = Popup(
+            title=f"Registro {luz_id}",
+            content=layout,
+            size_hint=(0.7, 0.5)
+        )
+
+        popup.open()
+
+
+class MainApp(App):
+    def build(self):
+        return PlanoApp()
+
+
+if __name__ == "__main__":
+    MainApp().run()
